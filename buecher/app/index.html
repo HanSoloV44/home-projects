@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Damit die App vom Homescreen ohne Safari-Leiste startet -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Bücher">
+  <!-- Farbe der Statusleiste, passend zu hell/dunkel -->
+  <meta name="theme-color" content="#ede4d3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1426" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="icon.png"> <!-- 180×180 px, kommt in Schritt 7 -->
+  <title>Bücher</title>
+
+  <link rel="stylesheet" href="../../design/style.css">
+  <link rel="stylesheet" href="style.css"> <!-- Papier-Look, überschreibt Farben -->
+</head>
+<body>
+  <main class="seite">
+    <p><a href="../../" class="leise">← Alle Apps</a></p>
+    <h1>Meine Bibliothek</h1>
+
+    <!-- ===== Buch von Hand eintragen ===== -->
+    <form class="karte" id="formular" autocomplete="off">
+      <label for="titel">Titel</label>
+      <input id="titel" name="titel" required placeholder="Siddhartha">
+
+      <label for="autor">Autor</label>
+      <input id="autor" name="autor" placeholder="Hermann Hesse">
+
+      <p style="margin-top: 14px; margin-bottom: 0;">
+        <button type="submit">Buch hinzufügen</button>
+      </p>
+    </form>
+
+    <!-- ===== Liste ===== -->
+    <h2 id="anzahl">Bücher</h2>
+    <ul class="liste" id="liste"></ul>
+
+    <!-- ===== Backup ===== -->
+    <h2>Backup</h2>
+    <div class="zeile">
+      <button class="knopf-leise" id="backup-export">Backup exportieren</button>
+      <button class="knopf-leise" id="backup-import">Backup importieren</button>
+      <input type="file" id="backup-datei" accept="application/json,.json" class="versteckt">
+    </div>
+  </main>
+
+  <script src="../../design/speicher.js"></script>
+  <script>
+    // ---------- 1. Speicher ----------
+    // Eigener Namensbereich "buecher", Datenversion 1.
+    const speicher = erstelleSpeicher("buecher", 1);
+    const ANZAHL_FARBEN = 9; // passt zu .ruecken-0 bis .ruecken-8 in style.css
+
+    let buecher = speicher.laden([]);
+
+    // ---------- 2. Neues Buch-Objekt ----------
+    // Alle Felder aus dem Steckbrief sind schon da, auch wenn
+    // Schritt 1 nur Titel und Autor ausfüllt. So müssen wir die
+    // gespeicherten Daten später nicht umbauen.
+    function neuesBuch(titel, autor) {
+      return {
+        id: crypto.randomUUID(),        // eindeutige Kennung, z. B. zum Löschen
+        titel: titel,
+        autor: autor,
+        isbn: "",
+        coverUrl: "",
+        seiten: null,
+        status: "gelesen",              // "merkliste" | "lese" | "gelesen"
+        sterne: null,                   // null = nicht bewertet, sonst 0–5
+        schlagwoerter: [],
+        notiz: "",
+        begonnen: "",
+        beendet: "",
+        farbNr: Math.floor(Math.random() * ANZAHL_FARBEN), // feste Rückenfarbe
+        angelegt: new Date().toISOString(),
+      };
+    }
+
+    // ---------- 3. Anzeige ----------
+    function anzeigen() {
+      const liste = document.getElementById("liste");
+      liste.innerHTML = "";
+      document.getElementById("anzahl").textContent =
+        buecher.length === 1 ? "1 Buch" : buecher.length + " Bücher";
+
+      if (buecher.length === 0) {
+        liste.innerHTML = '<li class="leise">Trag oben dein erstes Buch ein.</li>';
+        return;
+      }
+
+      // Alphabetisch nach Titel, ohne die gespeicherte Reihenfolge zu ändern
+      const sortiert = [...buecher].sort((a, b) => a.titel.localeCompare(b.titel, "de"));
+
+      for (const buch of sortiert) {
+        const li = document.createElement("li");
+        li.className = "buch";
+
+        const ruecken = document.createElement("div");
+        ruecken.className = "ruecken ruecken-" + buch.farbNr;
+
+        const text = document.createElement("div");
+        text.className = "buch-text";
+        const t = document.createElement("div");
+        t.className = "buch-titel";
+        t.textContent = buch.titel;     // textContent = sicher gegen eingeschleusten Code
+        const a = document.createElement("div");
+        a.className = "buch-autor";
+        a.textContent = buch.autor || "Autor unbekannt";
+        text.append(t, a);
+
+        const loeschen = document.createElement("button");
+        loeschen.className = "knopf-symbol";
+        loeschen.textContent = "✕";
+        loeschen.setAttribute("aria-label", "„" + buch.titel + "“ löschen");
+        loeschen.addEventListener("click", () => buchLoeschen(buch.id));
+
+        li.append(ruecken, text, loeschen);
+        liste.appendChild(li);
+      }
+    }
+
+    // ---------- 4. Hinzufügen und Löschen ----------
+    document.getElementById("formular").addEventListener("submit", (e) => {
+      e.preventDefault();               // verhindert, dass die Seite neu lädt
+      const titel = document.getElementById("titel").value.trim();
+      const autor = document.getElementById("autor").value.trim();
+      if (!titel) return;
+
+      buecher.push(neuesBuch(titel, autor));
+      speicher.speichern(buecher);
+      e.target.reset();                 // Felder leeren
+      anzeigen();
+    });
+
+    function buchLoeschen(id) {
+      const buch = buecher.find((b) => b.id === id);
+      if (!buch || !confirm("„" + buch.titel + "“ wirklich löschen?")) return;
+      buecher = buecher.filter((b) => b.id !== id);
+      speicher.speichern(buecher);
+      anzeigen();
+    }
+
+    // ---------- 5. Backup ----------
+    document.getElementById("backup-export").addEventListener("click", () => {
+      speicher.backupExportieren(buecher);
+    });
+    document.getElementById("backup-import").addEventListener("click", () => {
+      document.getElementById("backup-datei").click();
+    });
+    document.getElementById("backup-datei").addEventListener("change", async (e) => {
+      const datei = e.target.files[0];
+      if (!datei) return;
+      try {
+        const daten = await speicher.backupImportieren(datei);
+        if (!Array.isArray(daten)) throw new Error("Keine Bücherliste gefunden.");
+        if (confirm("Backup mit " + daten.length + " Büchern laden? Die aktuellen Daten werden dabei ersetzt.")) {
+          buecher = daten;
+          speicher.speichern(buecher);
+          anzeigen();
+        }
+      } catch (fehler) {
+        alert("Backup konnte nicht gelesen werden: " + fehler.message);
+      }
+      e.target.value = "";
+    });
+
+    anzeigen();
+  </script>
+</body>
+</html>

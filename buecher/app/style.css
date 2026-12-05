@@ -1,0 +1,89 @@
+/* =========================================================
+   Bücher – eigene Stimmung „Tinte und Altpapier“ (Variante B)
+   Baut auf ../../design/style.css auf: Hier werden nur die
+   Farb-Variablen überschrieben und ein paar Bücher-Teile ergänzt.
+   ========================================================= */
+
+/* ---------- 1. Farben hell ---------- */
+:root {
+  --hintergrund: #ede4d3;     /* Altpapier */
+  --flaeche: #f8f2e6;         /* helleres Papier für Karten */
+  --text: #14213d;            /* Tinte (Navy) */
+  --text-leise: #6e6553;
+  --linie: #d9ccb4;
+  --akzent: #14213d;
+  --akzent-text: #e9d9a6;     /* Goldschrift auf Navy-Knöpfen */
+  --gold: #b8913b;            /* Sterne, Prägung */
+
+  /* Regal */
+  --regal-holz: #5b4330;
+  --regal-rueckwand: #d8cbb0;
+  --goldkante: rgba(184, 145, 59, 0.55);
+
+  --schrift: Georgia, "Times New Roman", serif;
+}
+
+/* ---------- 2. Farben dunkel (folgt der iPhone-Einstellung) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #0b1426;
+    --flaeche: #14203a;
+    --text: #e9dfc9;
+    --text-leise: #a49b86;
+    --linie: #24324d;
+    --akzent: #d4af5a;
+    --akzent-text: #0b1426;
+    --gold: #d4af5a;
+
+    --regal-holz: #3e2e21;
+    --regal-rueckwand: #2a3b5c;   /* heller als der Hintergrund, damit dunkle Rücken sichtbar bleiben */
+    --goldkante: rgba(212, 175, 90, 0.55);
+  }
+}
+
+/* ---------- 3. Buchrücken-Farben ----------
+   Jedes Buch speichert nur eine Farbnummer (0–8). Diese Klassen
+   legen fest, wie die Nummer aussieht. So kann sich die Palette
+   ändern, ohne dass gespeicherte Bücher angefasst werden. */
+.ruecken-0 { background: #14213d; color: #d4af5a; }
+.ruecken-1 { background: #223a63; color: #e9d9a6; }
+.ruecken-2 { background: #0e1a33; color: #d4af5a; }
+.ruecken-3 { background: #3a5683; color: #f3e7c6; }
+.ruecken-4 { background: #1b2c4f; color: #d4af5a; }
+.ruecken-5 { background: #7a8fb0; color: #14213d; }
+.ruecken-6 { background: #5d7499; color: #f3e7c6; }
+.ruecken-7 { background: #2c4672; color: #d4af5a; }
+.ruecken-8 { background: #c9b994; color: #14213d; }
+
+/* Goldkante: feine helle Linie links, dunkle rechts – in beiden Modi */
+.ruecken {
+  box-shadow: inset 1px 0 0 var(--goldkante), inset -1px 0 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- 4. Bücherliste (Schritt 1) ---------- */
+.buch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.buch .ruecken {
+  width: 14px;
+  height: 48px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.buch-text { flex: 1; min-width: 0; }
+.buch-titel { font-size: 1.05rem; }
+.buch-autor { color: var(--text-leise); font-size: 0.9rem; }
+
+/* kleiner runder Knopf zum Löschen */
+.knopf-symbol {
+  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--text-leise);
+  border: 1px solid var(--linie);
+  font-size: 1.1rem;
+}
+
+h1 { font-weight: normal; }

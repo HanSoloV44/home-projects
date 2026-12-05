@@ -7,12 +7,12 @@
 
 /* ---------- 1. Farben & Maße als Variablen ---------- */
 :root {
-  --hintergrund: #f4f3ef;
+  --hintergrund: #f5f7fa;     /* fast Weiß mit einem Hauch Blau */
   --flaeche: #ffffff;
-  --text: #1c1c1e;
-  --text-leise: #6b6b70;
-  --linie: #e2e0da;
-  --akzent: #2f6f5e;          /* ruhiges Grün */
+  --text: #14213d;            /* sehr dunkles Navy statt Schwarz */
+  --text-leise: #5f6b7a;
+  --linie: #dfe4eb;
+  --akzent: #1f3a5f;          /* Navy */
   --akzent-text: #ffffff;
   --gefahr: #b3261e;
 
@@ -26,13 +26,13 @@
 /* Dunkelmodus: folgt automatisch der iPhone-Einstellung */
 @media (prefers-color-scheme: dark) {
   :root {
-    --hintergrund: #121212;
-    --flaeche: #1e1e20;
-    --text: #f2f2f2;
-    --text-leise: #a0a0a6;
-    --linie: #2e2e32;
-    --akzent: #5fb59c;
-    --akzent-text: #0d1f1a;
+    --hintergrund: #0b1426;   /* Nacht-Navy */
+    --flaeche: #14203a;
+    --text: #eef2f7;
+    --text-leise: #9aa6b5;
+    --linie: #24324d;
+    --akzent: #8fb3de;        /* helles Blau, damit es auf Navy leuchtet */
+    --akzent-text: #0b1426;
     --gefahr: #ff8a80;
   }
 }
