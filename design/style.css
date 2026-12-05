@@ -1,0 +1,136 @@
+/* =========================================================
+   Home Projects – gemeinsames Design für alle Apps
+   Einbinden aus einer App:  <link rel="stylesheet" href="../../design/style.css">
+   Eigene Stimmung für eine App: zusätzlich app/style.css anlegen
+   und dort die Variablen unten überschreiben.
+   ========================================================= */
+
+/* ---------- 1. Farben & Maße als Variablen ---------- */
+:root {
+  --hintergrund: #f4f3ef;
+  --flaeche: #ffffff;
+  --text: #1c1c1e;
+  --text-leise: #6b6b70;
+  --linie: #e2e0da;
+  --akzent: #2f6f5e;          /* ruhiges Grün */
+  --akzent-text: #ffffff;
+  --gefahr: #b3261e;
+
+  --radius: 14px;
+  --abstand: 16px;
+  --schrift: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+
+  color-scheme: light dark;
+}
+
+/* Dunkelmodus: folgt automatisch der iPhone-Einstellung */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #121212;
+    --flaeche: #1e1e20;
+    --text: #f2f2f2;
+    --text-leise: #a0a0a6;
+    --linie: #2e2e32;
+    --akzent: #5fb59c;
+    --akzent-text: #0d1f1a;
+    --gefahr: #ff8a80;
+  }
+}
+
+/* ---------- 2. Grundlage ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--schrift);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--hintergrund);
+  /* Abstand zu Notch und Home-Leiste auf dem iPhone */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.seite {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--abstand);
+}
+
+h1 { font-size: 1.9rem; margin: 0.6em 0 0.3em; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; margin: 1.4em 0 0.5em; }
+p  { margin: 0 0 0.8em; }
+a  { color: var(--akzent); }
+
+.leise { color: var(--text-leise); font-size: 0.9rem; }
+
+/* ---------- 3. Karten & Listen ---------- */
+.karte {
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  padding: var(--abstand);
+  margin-bottom: 12px;
+}
+
+.liste { list-style: none; padding: 0; margin: 0; }
+.liste > li {
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: var(--radius);
+  padding: 14px var(--abstand);
+  margin-bottom: 10px;
+}
+
+/* ---------- 4. Knöpfe ---------- */
+button, .knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;            /* Mindestgröße zum Antippen */
+  padding: 0 18px;
+  border: none;
+  border-radius: 12px;
+  background: var(--akzent);
+  color: var(--akzent-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:active, .knopf:active { transform: scale(0.98); opacity: 0.9; }
+
+.knopf-leise {
+  background: transparent;
+  color: var(--akzent);
+  border: 1px solid var(--linie);
+}
+.knopf-gefahr { background: var(--gefahr); color: #fff; }
+
+/* ---------- 5. Formulare ---------- */
+label { display: block; font-weight: 600; margin: 12px 0 6px; }
+
+input, select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;             /* unter 16px zoomt Safari beim Antippen */
+  color: var(--text);
+  background: var(--flaeche);
+  border: 1px solid var(--linie);
+  border-radius: 10px;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--akzent);
+  outline-offset: 1px;
+}
+
+/* ---------- 6. Hilfsklassen ---------- */
+.zeile { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.versteckt { display: none !important; }
