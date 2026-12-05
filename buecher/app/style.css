@@ -73,8 +73,13 @@
   border-radius: 3px;
   flex-shrink: 0;
   object-fit: cover;                /* Bild füllt das Feld, ohne verzerrt zu werden */
-  background: var(--linie);
 }
+/* Grauer Hintergrund nur für echte Bilder, solange sie laden.
+   (Vorher galt er für alle .mini-cover und hat die Rückenfarben überdeckt.) */
+img.mini-cover { background: var(--linie); }
+/* Kleiner Rücken ohne Cover: feiner Goldrahmen, damit auch dunkle Farben
+   auf der dunklen Karte sichtbar bleiben (wie Goldprägung) */
+.mini-cover.ruecken { box-shadow: inset 0 0 0 1px var(--goldkante); }
 .buch-text { flex: 1; min-width: 0; }
 .buch-titel { font-size: 1.05rem; }
 .buch-autor { color: var(--text-leise); font-size: 0.9rem; }

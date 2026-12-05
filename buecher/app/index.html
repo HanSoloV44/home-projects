@@ -348,7 +348,8 @@
       const titel = document.getElementById("titel").value.trim();
       const autor = document.getElementById("autor").value.trim();
       if (!titel) return;
-      if (hinzufuegen(titel, autor)) e.target.reset();
+      hinzufuegen(titel, autor);
+      e.target.reset();                 // Felder leeren – auch wenn das Buch schon da war und du abgebrochen hast
     });
 
     // ---------- 7. Backup ----------
