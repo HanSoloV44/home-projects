@@ -31,8 +31,15 @@
           <button type="submit">Suchen</button>
         </div>
       </form>
-      <p class="leise" id="suche-status" aria-live="polite"></p>
+      <div class="zeile treffer-kopf versteckt" id="treffer-kopf">
+        <p class="leise" id="suche-status" aria-live="polite"></p>
+        <button type="button" class="knopf-leise" id="treffer-schliessen">Schließen</button>
+      </div>
       <ul class="liste treffer" id="treffer"></ul>
+      <div class="zeile treffer-fuss versteckt" id="treffer-fuss">
+        <button type="button" class="knopf-leise versteckt" id="mehr-laden">Weitere Treffer laden</button>
+        <button type="button" class="knopf-leise" id="treffer-schliessen-unten">Schließen</button>
+      </div>
 
       <!-- ===== Buch von Hand eintragen (falls die Suche nichts findet) ===== -->
       <details id="manuell">
@@ -183,18 +190,27 @@
 
     // ---------- 5. Suche bei Open Library ----------
     const OPEN_LIBRARY = "https://openlibrary.org/search.json";
+    const PRO_SEITE = 10;
     const statusText = document.getElementById("suche-status");
     const trefferListe = document.getElementById("treffer");
+    const trefferKopf = document.getElementById("treffer-kopf");
+    const mehrKnopf = document.getElementById("mehr-laden");
+    const trefferFuss = document.getElementById("treffer-fuss");
+
+    // Merkt sich die laufende Suche, damit „Weitere Treffer laden“ weiß,
+    // welche Seite als Nächstes dran ist.
+    let aktuelleSuche = null;   // { eingabe, seite, gesamt, geladen }
 
     // Baut die Such-Adresse. Sieht die Eingabe wie eine ISBN aus
     // (10 oder 13 Ziffern), wird gezielt nach der ISBN gesucht.
-    function sucheAdresse(eingabe) {
+    function sucheAdresse(eingabe, seite) {
       const nurZiffern = eingabe.replace(/[-\s]/g, "");
       const istIsbn = /^(\d{9}[\dXx]|\d{13})$/.test(nurZiffern);
       const parameter = new URLSearchParams({
         q: istIsbn ? "isbn:" + nurZiffern : eingabe,
         lang: "de",                     // deutsche Ausgabe bevorzugen
-        limit: "10",
+        limit: String(PRO_SEITE),
+        page: String(seite),            // Seite 1, 2, 3 … der Ergebnisse
         fields: "key,title,author_name,cover_i,number_of_pages_median,first_publish_year," +
                 "editions,editions.title,editions.cover_i,editions.isbn,editions.number_of_pages",
       });
@@ -218,30 +234,60 @@
       };
     }
 
-    async function suchen(eingabe) {
-      trefferListe.innerHTML = "";
-      statusText.textContent = "Suche läuft …";
-      const { adresse, isbn } = sucheAdresse(eingabe);
+    // Startet eine neue Suche (seite 1) oder lädt die nächste Seite dazu.
+    async function suchen(eingabe, weitere = false) {
+      if (!weitere) {
+        trefferListe.innerHTML = "";
+        aktuelleSuche = { eingabe, seite: 0, gesamt: 0, geladen: 0 };
+      }
+      const naechsteSeite = aktuelleSuche.seite + 1;
+      trefferKopf.classList.remove("versteckt");
+      mehrKnopf.classList.add("versteckt");
+      statusText.textContent = weitere ? "Lade weitere Treffer …" : "Suche läuft …";
+      const { adresse, isbn } = sucheAdresse(eingabe, naechsteSeite);
 
       try {
         const antwort = await fetch(adresse);
         if (!antwort.ok) throw new Error("Open Library antwortet gerade nicht (Fehler " + antwort.status + "). Versuch es gleich nochmal.");
         const daten = await antwort.json();
-        const treffer = (daten.docs || []).map((werk) => trefferUmwandeln(werk, isbn));
+        // Wurde die Suche inzwischen geschlossen oder neu gestartet? Dann Antwort verwerfen.
+        if (!aktuelleSuche || aktuelleSuche.eingabe !== eingabe) return;
 
-        if (treffer.length === 0) {
+        const treffer = (daten.docs || []).map((werk) => trefferUmwandeln(werk, isbn));
+        aktuelleSuche.seite = naechsteSeite;
+        aktuelleSuche.gesamt = daten.numFound || 0;
+        aktuelleSuche.geladen += treffer.length;
+
+        if (aktuelleSuche.geladen === 0) {
           statusText.textContent = "Nichts gefunden. Versuch es mit weniger Wörtern oder trag das Buch unten von Hand ein.";
           document.getElementById("manuell").open = true;
           return;
         }
-        statusText.textContent = treffer.length + " Treffer – tippe auf „+“ zum Hinzufügen.";
         treffer.forEach(trefferAnzeigen);
+        trefferFuss.classList.remove("versteckt");
+        statusText.textContent = aktuelleSuche.geladen + " von " + aktuelleSuche.gesamt + " Treffern";
+
+        // „Weitere Treffer laden“ nur zeigen, wenn es noch mehr gibt
+        const gibtMehr = aktuelleSuche.geladen < aktuelleSuche.gesamt && treffer.length === PRO_SEITE;
+        mehrKnopf.classList.toggle("versteckt", !gibtMehr);
       } catch (fehler) {
         // TypeError bedeutet bei fetch meist: keine Internetverbindung
         statusText.textContent = fehler instanceof TypeError
           ? "Keine Verbindung. Bist du online?"
           : fehler.message;
+        if (weitere) mehrKnopf.classList.remove("versteckt"); // nochmal versuchen können
       }
+    }
+
+    // Klappt die Suchergebnisse zu. "feldLeeren" löscht auch den Suchtext.
+    function sucheSchliessen(feldLeeren) {
+      aktuelleSuche = null;
+      trefferListe.innerHTML = "";
+      statusText.textContent = "";
+      trefferKopf.classList.add("versteckt");
+      mehrKnopf.classList.add("versteckt");
+      trefferFuss.classList.add("versteckt");
+      if (feldLeeren) document.getElementById("suche").value = "";
     }
 
     function trefferAnzeigen(t) {
@@ -272,6 +318,20 @@
       li.append(coverElement(t.coverUrl, 0), text, knopf);
       trefferListe.appendChild(li);
     }
+
+    document.getElementById("treffer-schliessen").addEventListener("click", () => sucheSchliessen(true));
+    // Unterer Knopf: schließen und zurück nach oben zum Suchfeld
+    document.getElementById("treffer-schliessen-unten").addEventListener("click", () => {
+      sucheSchliessen(true);
+      document.getElementById("suche-formular").scrollIntoView({ behavior: "smooth" });
+    });
+    mehrKnopf.addEventListener("click", () => {
+      if (aktuelleSuche) suchen(aktuelleSuche.eingabe, true);
+    });
+    // Suchfeld geleert (auch über das kleine ✕ im Feld)? Dann Ergebnisse zuklappen.
+    document.getElementById("suche").addEventListener("input", (e) => {
+      if (e.target.value.trim() === "") sucheSchliessen(false);
+    });
 
     document.getElementById("suche-formular").addEventListener("submit", (e) => {
       e.preventDefault();               // verhindert, dass die Seite neu lädt

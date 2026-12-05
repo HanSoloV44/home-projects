@@ -55,10 +55,22 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Deckt den Bereich hinter Uhrzeit und Akku ab. Ohne das scheint
+   gescrollter Inhalt durch die Statusleiste durch. */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: env(safe-area-inset-top);
+  background: var(--hintergrund);
+  z-index: 100;
+}
+
 .seite {
   max-width: 640px;
   margin: 0 auto;
   padding: var(--abstand);
+  padding-top: calc(var(--abstand) + 12px);   /* etwas Luft unter der Statusleiste */
 }
 
 h1 { font-size: 1.9rem; margin: 0.6em 0 0.3em; letter-spacing: -0.02em; }

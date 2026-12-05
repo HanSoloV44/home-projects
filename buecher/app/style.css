@@ -94,9 +94,11 @@ h1 { font-weight: normal; }
 /* ---------- 5. Suche (Schritt 2) ---------- */
 .suchzeile { display: flex; gap: 8px; }
 .suchzeile input { flex: 1; -webkit-appearance: none; appearance: none; }
-#suche-status:empty { display: none; }
-#suche-status { margin: 10px 0 0; }
+.treffer-kopf { margin-top: 10px; justify-content: space-between; flex-wrap: nowrap; }
+#suche-status { margin: 0; }
+.treffer-kopf .knopf-leise { flex-shrink: 0; }
 .treffer { margin-top: 12px; }
+.treffer-fuss { justify-content: space-between; }
 .treffer > li { background: var(--hintergrund); }
 
 /* „+“-Knopf in Akzentfarbe, nach dem Hinzufügen ausgegraut */
