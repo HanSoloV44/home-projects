@@ -3,26 +3,27 @@
 **Link:** https://hansolov44.github.io/home-projects/buecher/app/
 
 ## Was die App kann
-- Bücher von Hand eintragen und löschen, Backup
-- (geplant) Bücher per Titel/ISBN suchen und mit Cover eintragen
+- Bücher über Open Library suchen (Titel, Autor oder ISBN) und mit Cover hinzufügen
+- Bücher von Hand eintragen, löschen; Warnung bei doppelten Büchern
+- Backup exportieren/importieren
 - (geplant) Status: Merkliste, lese ich gerade, gelesen
 - (geplant) Sterne, Lesedatum, Schlagwörter, Notiz
 - (geplant) Regal-Ansicht und Cover-Übersicht, Suche, Filter, Sortierung
 
 ## Stand
 <!-- Wird am Ende jeder Sitzung aktualisiert -->
-- Version: 0.1 (Schritt 1 von 7)
+- Version: 0.2 (Schritt 2 von 7)
 - Zuletzt bearbeitet: 2026-12-05
-- Was fertig ist: Papier-Design Variante B (hell + dunkel, `app/style.css`), Buch von Hand anlegen (Titel, Autor), Liste alphabetisch, Löschen, Speichern, Backup exportieren/importieren. Datenformat enthält schon alle Felder aus dem Steckbrief (Version 1).
+- Was fertig ist: Papier-Design Variante B (hell + dunkel), Suche über Open Library mit Cover, von Hand eintragen (aufklappbar), Liste mit Mini-Cover (ohne Cover: Buchrücken), Löschen, Doppelt-Warnung, Backup. Datenformat Version 1 mit allen Steckbrief-Feldern.
 
 ## Nächste Schritte
-- [ ] Schritt 1 hochladen (Commit + Push) und auf dem iPhone testen, zum Homescreen hinzufügen
-- [ ] Schritt 2: Buchsuche über Google Books (Titel/ISBN) mit automatischem Cover
+- [ ] Schritt 2 hochladen (Commit + Push) und auf dem iPhone testen (Suche, Cover, ISBN)
 - [ ] Schritt 3: Status, Sterne, Lesedatum, Schlagwörter, Notiz, Bearbeiten
+- [ ] Schritt 4: Cover-Übersicht
 
 ## Daten
 - Speicherort: auf dem Gerät (localStorage), Namensbereich `buecher`
-- Cover werden nur als Adresse gespeichert, nicht als Bild
+- Cover werden nur als Adresse gespeichert (Open Library), nicht als Bild. Offline erscheint statt Cover der Buchrücken.
 - Backup: Knopf „Backup exportieren“ in der App
 
 ## Dateien

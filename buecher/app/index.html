@@ -21,18 +21,35 @@
     <p><a href="../../" class="leise">← Alle Apps</a></p>
     <h1>Meine Bibliothek</h1>
 
-    <!-- ===== Buch von Hand eintragen ===== -->
-    <form class="karte" id="formular" autocomplete="off">
-      <label for="titel">Titel</label>
-      <input id="titel" name="titel" required placeholder="Siddhartha">
+    <section class="karte">
+      <!-- ===== Buch suchen (Open Library) ===== -->
+      <form id="suche-formular" autocomplete="off">
+        <label for="suche">Buch suchen</label>
+        <div class="suchzeile">
+          <input id="suche" type="search" enterkeyhint="search"
+                 placeholder="Titel, Autor oder ISBN">
+          <button type="submit">Suchen</button>
+        </div>
+      </form>
+      <p class="leise" id="suche-status" aria-live="polite"></p>
+      <ul class="liste treffer" id="treffer"></ul>
 
-      <label for="autor">Autor</label>
-      <input id="autor" name="autor" placeholder="Hermann Hesse">
+      <!-- ===== Buch von Hand eintragen (falls die Suche nichts findet) ===== -->
+      <details id="manuell">
+        <summary>Nicht gefunden? Von Hand eintragen</summary>
+        <form id="formular" autocomplete="off">
+          <label for="titel">Titel</label>
+          <input id="titel" name="titel" required placeholder="Der Herr der Ringe">
 
-      <p style="margin-top: 14px; margin-bottom: 0;">
-        <button type="submit">Buch hinzufügen</button>
-      </p>
-    </form>
+          <label for="autor">Autor</label>
+          <input id="autor" name="autor" placeholder="J. R. R. Tolkien">
+
+          <p style="margin-top: 14px; margin-bottom: 0;">
+            <button type="submit">Buch hinzufügen</button>
+          </p>
+        </form>
+      </details>
+    </section>
 
     <!-- ===== Liste ===== -->
     <h2 id="anzahl">Bücher</h2>
@@ -57,10 +74,9 @@
     let buecher = speicher.laden([]);
 
     // ---------- 2. Neues Buch-Objekt ----------
-    // Alle Felder aus dem Steckbrief sind schon da, auch wenn
-    // Schritt 1 nur Titel und Autor ausfüllt. So müssen wir die
-    // gespeicherten Daten später nicht umbauen.
-    function neuesBuch(titel, autor) {
+    // Alle Felder aus dem Steckbrief sind schon da. "extras" überschreibt
+    // einzelne Felder, z. B. Cover und ISBN aus der Suche.
+    function neuesBuch(titel, autor, extras = {}) {
       return {
         id: crypto.randomUUID(),        // eindeutige Kennung, z. B. zum Löschen
         titel: titel,
@@ -76,10 +92,48 @@
         beendet: "",
         farbNr: Math.floor(Math.random() * ANZAHL_FARBEN), // feste Rückenfarbe
         angelegt: new Date().toISOString(),
+        ...extras,                      // "..." kopiert alle Felder aus extras hinein
       };
     }
 
-    // ---------- 3. Anzeige ----------
+    // Gibt es das Buch schon? (gleiche ISBN oder gleicher Titel + Autor)
+    function istSchonDa(titel, autor, isbn) {
+      const klein = (s) => (s || "").trim().toLowerCase();
+      return buecher.some((b) =>
+        (isbn && b.isbn === isbn) ||
+        (klein(b.titel) === klein(titel) && klein(b.autor) === klein(autor))
+      );
+    }
+
+    function hinzufuegen(titel, autor, extras) {
+      if (istSchonDa(titel, autor, extras?.isbn) &&
+          !confirm("„" + titel + "“ steht schon in deiner Bibliothek. Trotzdem nochmal hinzufügen?")) {
+        return false;
+      }
+      buecher.push(neuesBuch(titel, autor, extras));
+      speicher.speichern(buecher);
+      anzeigen();
+      return true;
+    }
+
+    // ---------- 3. Cover oder Buchrücken ----------
+    // Zeigt das Cover. Hat ein Buch keins (oder lädt es nicht, z. B. offline),
+    // erscheint stattdessen ein kleiner Buchrücken in seiner Farbe.
+    function coverElement(coverUrl, farbNr) {
+      const ruecken = document.createElement("div");
+      ruecken.className = "mini-cover ruecken ruecken-" + farbNr;
+      if (!coverUrl || !coverUrl.startsWith("https://")) return ruecken;
+
+      const bild = document.createElement("img");
+      bild.className = "mini-cover";
+      bild.src = coverUrl;
+      bild.alt = "";
+      bild.loading = "lazy";            // erst laden, wenn es ins Bild scrollt
+      bild.addEventListener("error", () => bild.replaceWith(ruecken));
+      return bild;
+    }
+
+    // ---------- 4. Anzeige der Bibliothek ----------
     function anzeigen() {
       const liste = document.getElementById("liste");
       liste.innerHTML = "";
@@ -87,7 +141,7 @@
         buecher.length === 1 ? "1 Buch" : buecher.length + " Bücher";
 
       if (buecher.length === 0) {
-        liste.innerHTML = '<li class="leise">Trag oben dein erstes Buch ein.</li>';
+        liste.innerHTML = '<li class="leise">Such oben dein erstes Buch.</li>';
         return;
       }
 
@@ -97,9 +151,6 @@
       for (const buch of sortiert) {
         const li = document.createElement("li");
         li.className = "buch";
-
-        const ruecken = document.createElement("div");
-        ruecken.className = "ruecken ruecken-" + buch.farbNr;
 
         const text = document.createElement("div");
         text.className = "buch-text";
@@ -117,23 +168,10 @@
         loeschen.setAttribute("aria-label", "„" + buch.titel + "“ löschen");
         loeschen.addEventListener("click", () => buchLoeschen(buch.id));
 
-        li.append(ruecken, text, loeschen);
+        li.append(coverElement(buch.coverUrl, buch.farbNr), text, loeschen);
         liste.appendChild(li);
       }
     }
-
-    // ---------- 4. Hinzufügen und Löschen ----------
-    document.getElementById("formular").addEventListener("submit", (e) => {
-      e.preventDefault();               // verhindert, dass die Seite neu lädt
-      const titel = document.getElementById("titel").value.trim();
-      const autor = document.getElementById("autor").value.trim();
-      if (!titel) return;
-
-      buecher.push(neuesBuch(titel, autor));
-      speicher.speichern(buecher);
-      e.target.reset();                 // Felder leeren
-      anzeigen();
-    });
 
     function buchLoeschen(id) {
       const buch = buecher.find((b) => b.id === id);
@@ -143,7 +181,117 @@
       anzeigen();
     }
 
-    // ---------- 5. Backup ----------
+    // ---------- 5. Suche bei Open Library ----------
+    const OPEN_LIBRARY = "https://openlibrary.org/search.json";
+    const statusText = document.getElementById("suche-status");
+    const trefferListe = document.getElementById("treffer");
+
+    // Baut die Such-Adresse. Sieht die Eingabe wie eine ISBN aus
+    // (10 oder 13 Ziffern), wird gezielt nach der ISBN gesucht.
+    function sucheAdresse(eingabe) {
+      const nurZiffern = eingabe.replace(/[-\s]/g, "");
+      const istIsbn = /^(\d{9}[\dXx]|\d{13})$/.test(nurZiffern);
+      const parameter = new URLSearchParams({
+        q: istIsbn ? "isbn:" + nurZiffern : eingabe,
+        lang: "de",                     // deutsche Ausgabe bevorzugen
+        limit: "10",
+        fields: "key,title,author_name,cover_i,number_of_pages_median,first_publish_year," +
+                "editions,editions.title,editions.cover_i,editions.isbn,editions.number_of_pages",
+      });
+      return { adresse: OPEN_LIBRARY + "?" + parameter, isbn: istIsbn ? nurZiffern : "" };
+    }
+
+    // Macht aus einem Open-Library-Ergebnis ein einfaches Objekt.
+    // "werk" = das Buch an sich, "ausgabe" = eine bestimmte (deutsche) Ausgabe davon.
+    function trefferUmwandeln(werk, gesuchteIsbn) {
+      const ausgabe = werk.editions?.docs?.[0] || {};
+      const coverId = ausgabe.cover_i || werk.cover_i;
+      const isbns = ausgabe.isbn || [];
+      return {
+        titel: ausgabe.title || werk.title || "Ohne Titel",
+        original: werk.title,           // z. B. englischer Originaltitel
+        autor: (werk.author_name || []).join(", "),
+        isbn: gesuchteIsbn || isbns.find((i) => i.length === 13) || isbns[0] || "",
+        coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : "",
+        seiten: ausgabe.number_of_pages || werk.number_of_pages_median || null,
+        jahr: werk.first_publish_year || "",
+      };
+    }
+
+    async function suchen(eingabe) {
+      trefferListe.innerHTML = "";
+      statusText.textContent = "Suche läuft …";
+      const { adresse, isbn } = sucheAdresse(eingabe);
+
+      try {
+        const antwort = await fetch(adresse);
+        if (!antwort.ok) throw new Error("Open Library antwortet gerade nicht (Fehler " + antwort.status + "). Versuch es gleich nochmal.");
+        const daten = await antwort.json();
+        const treffer = (daten.docs || []).map((werk) => trefferUmwandeln(werk, isbn));
+
+        if (treffer.length === 0) {
+          statusText.textContent = "Nichts gefunden. Versuch es mit weniger Wörtern oder trag das Buch unten von Hand ein.";
+          document.getElementById("manuell").open = true;
+          return;
+        }
+        statusText.textContent = treffer.length + " Treffer – tippe auf „+“ zum Hinzufügen.";
+        treffer.forEach(trefferAnzeigen);
+      } catch (fehler) {
+        // TypeError bedeutet bei fetch meist: keine Internetverbindung
+        statusText.textContent = fehler instanceof TypeError
+          ? "Keine Verbindung. Bist du online?"
+          : fehler.message;
+      }
+    }
+
+    function trefferAnzeigen(t) {
+      const li = document.createElement("li");
+      li.className = "buch";
+
+      const text = document.createElement("div");
+      text.className = "buch-text";
+      const titel = document.createElement("div");
+      titel.className = "buch-titel";
+      titel.textContent = t.titel;
+      const info = document.createElement("div");
+      info.className = "buch-autor";
+      const teile = [t.autor || "Autor unbekannt", t.jahr];
+      if (t.original && t.original !== t.titel) teile.push("Original: " + t.original);
+      info.textContent = teile.filter(Boolean).join(" · ");
+      text.append(titel, info);
+
+      const knopf = document.createElement("button");
+      knopf.className = "knopf-symbol knopf-plus";
+      knopf.textContent = "+";
+      knopf.setAttribute("aria-label", "„" + t.titel + "“ hinzufügen");
+      knopf.addEventListener("click", () => {
+        const ok = hinzufuegen(t.titel, t.autor, { isbn: t.isbn, coverUrl: t.coverUrl, seiten: t.seiten });
+        if (ok) { knopf.textContent = "✓"; knopf.disabled = true; }
+      });
+
+      li.append(coverElement(t.coverUrl, 0), text, knopf);
+      trefferListe.appendChild(li);
+    }
+
+    document.getElementById("suche-formular").addEventListener("submit", (e) => {
+      e.preventDefault();               // verhindert, dass die Seite neu lädt
+      const eingabe = document.getElementById("suche").value.trim();
+      if (eingabe) {
+        document.getElementById("suche").blur(); // Tastatur einklappen
+        suchen(eingabe);
+      }
+    });
+
+    // ---------- 6. Von Hand hinzufügen ----------
+    document.getElementById("formular").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titel = document.getElementById("titel").value.trim();
+      const autor = document.getElementById("autor").value.trim();
+      if (!titel) return;
+      if (hinzufuegen(titel, autor)) e.target.reset();
+    });
+
+    // ---------- 7. Backup ----------
     document.getElementById("backup-export").addEventListener("click", () => {
       speicher.backupExportieren(buecher);
     });

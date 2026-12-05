@@ -8,7 +8,7 @@ Kleine Websites für meinen Alltag, gebaut zusammen mit Claude und per GitHub Pa
 
 | Projekt | Was es macht | Stand | Link |
 |---|---|---|---|
-| [Bücher](buecher/) | Digitale Bibliothek: gelesene Bücher und Merkliste, Regal- und Cover-Ansicht | im Bau, Schritt 1 von 7 | https://hansolov44.github.io/home-projects/buecher/app/ |
+| [Bücher](buecher/) | Digitale Bibliothek: gelesene Bücher und Merkliste, Regal- und Cover-Ansicht | im Bau, Schritt 2 von 7 | https://hansolov44.github.io/home-projects/buecher/app/ |
 
 ## Aufbau
 

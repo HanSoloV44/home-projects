@@ -66,11 +66,14 @@
   align-items: center;
   gap: 12px;
 }
-.buch .ruecken {
-  width: 14px;
-  height: 48px;
-  border-radius: 2px;
+/* Kleines Cover (Bild) oder ersatzweise ein Buchrücken in gleicher Größe */
+.mini-cover {
+  width: 40px;
+  height: 60px;
+  border-radius: 3px;
   flex-shrink: 0;
+  object-fit: cover;                /* Bild füllt das Feld, ohne verzerrt zu werden */
+  background: var(--linie);
 }
 .buch-text { flex: 1; min-width: 0; }
 .buch-titel { font-size: 1.05rem; }
@@ -87,3 +90,30 @@
 }
 
 h1 { font-weight: normal; }
+
+/* ---------- 5. Suche (Schritt 2) ---------- */
+.suchzeile { display: flex; gap: 8px; }
+.suchzeile input { flex: 1; -webkit-appearance: none; appearance: none; }
+#suche-status:empty { display: none; }
+#suche-status { margin: 10px 0 0; }
+.treffer { margin-top: 12px; }
+.treffer > li { background: var(--hintergrund); }
+
+/* „+“-Knopf in Akzentfarbe, nach dem Hinzufügen ausgegraut */
+.knopf-plus {
+  font-size: 1.4rem;
+  color: var(--akzent-text);
+  background: var(--akzent);
+  border-color: var(--akzent);
+}
+.knopf-plus:disabled { opacity: 0.5; }
+
+/* Aufklappbereich „Von Hand eintragen“ */
+details { margin-top: 14px; border-top: 1px solid var(--linie); padding-top: 4px; }
+summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--text-leise);
+  cursor: pointer;
+}
