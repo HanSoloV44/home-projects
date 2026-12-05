@@ -41,21 +41,8 @@
         <button type="button" class="knopf-leise" id="treffer-schliessen-unten">Schließen</button>
       </div>
 
-      <!-- ===== Buch von Hand eintragen (falls die Suche nichts findet) ===== -->
-      <details id="manuell">
-        <summary>Nicht gefunden? Von Hand eintragen</summary>
-        <form id="formular" autocomplete="off">
-          <label for="titel">Titel</label>
-          <input id="titel" name="titel" required placeholder="Der Herr der Ringe">
-
-          <label for="autor">Autor</label>
-          <input id="autor" name="autor" placeholder="J. R. R. Tolkien">
-
-          <p style="margin-top: 14px; margin-bottom: 0;">
-            <button type="submit">Buch hinzufügen</button>
-          </p>
-        </form>
-      </details>
+      <!-- Öffnet das Bearbeiten-Fenster mit leeren Feldern -->
+      <button type="button" class="knopf-text" id="manuell-knopf">Nicht gefunden? Von Hand eintragen</button>
     </section>
 
     <!-- ===== Liste ===== -->
@@ -71,21 +58,115 @@
     </div>
   </main>
 
+  <!-- =====================================================
+       Bearbeiten-Fenster (für neue und vorhandene Bücher)
+       <dialog> ist ein eingebautes HTML-Element für Fenster,
+       die sich über die Seite legen.
+       ===================================================== -->
+  <dialog id="fenster" aria-labelledby="fenster-titel">
+    <form id="buch-formular" autocomplete="off" novalidate>
+      <header class="fenster-kopf">
+        <button type="button" class="knopf-text" id="abbrechen">Abbrechen</button>
+        <h2 id="fenster-titel">Buch</h2>
+        <button type="submit" id="speichern">Speichern</button>
+      </header>
+
+      <div class="fenster-inhalt">
+        <!-- Cover + Titel/Autor -->
+        <div class="buch-kopf">
+          <div id="fenster-cover"></div>
+          <div class="buch-kopf-felder">
+            <label for="f-titel">Titel</label>
+            <input id="f-titel" placeholder="Der Herr der Ringe">
+            <label for="f-autor">Autor</label>
+            <input id="f-autor" placeholder="J. R. R. Tolkien">
+          </div>
+        </div>
+        <p class="fehler versteckt" id="f-fehler">Bitte gib einen Titel ein.</p>
+
+        <!-- Status: drei Knöpfe nebeneinander (technisch Radio-Buttons) -->
+        <fieldset class="block">
+          <legend>Status</legend>
+          <div class="segmente">
+            <label><input type="radio" name="status" value="merkliste"><span>Merkliste</span></label>
+            <label><input type="radio" name="status" value="lese"><span>Lese ich</span></label>
+            <label><input type="radio" name="status" value="gelesen"><span>Gelesen</span></label>
+          </div>
+        </fieldset>
+
+        <!-- Bewertung: nur bei „Gelesen“ sichtbar -->
+        <fieldset class="block" id="block-sterne">
+          <legend>Bewertung</legend>
+          <div class="sterne-zeile" id="sterne">
+            <button type="button" class="stern-null" data-wert="0" aria-label="0 Sterne">0</button>
+            <button type="button" class="stern" data-wert="1" aria-label="1 Stern">★</button>
+            <button type="button" class="stern" data-wert="2" aria-label="2 Sterne">★</button>
+            <button type="button" class="stern" data-wert="3" aria-label="3 Sterne">★</button>
+            <button type="button" class="stern" data-wert="4" aria-label="4 Sterne">★</button>
+            <button type="button" class="stern" data-wert="5" aria-label="5 Sterne">★</button>
+          </div>
+          <div class="zeile sterne-info">
+            <span class="leise" id="sterne-text">Nicht bewertet</span>
+            <button type="button" class="knopf-text" id="sterne-entfernen">Bewertung entfernen</button>
+          </div>
+        </fieldset>
+
+        <!-- Lesedatum -->
+        <fieldset class="block" id="block-datum">
+          <legend>Lesedatum</legend>
+          <div class="datum-zeile">
+            <div id="block-begonnen">
+              <label for="f-begonnen">Begonnen</label>
+              <input type="date" id="f-begonnen">
+            </div>
+            <div id="block-beendet">
+              <label for="f-beendet">Beendet</label>
+              <input type="date" id="f-beendet">
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Schlagwörter -->
+        <fieldset class="block">
+          <legend>Schlagwörter</legend>
+          <ul class="chips" id="chips"></ul>
+          <div class="suchzeile">
+            <input id="f-schlagwort" list="alle-schlagwoerter" enterkeyhint="done"
+                   placeholder="Fantasy, Klassiker …">
+            <button type="button" class="knopf-leise" id="schlagwort-plus" aria-label="Schlagwort hinzufügen">+</button>
+          </div>
+          <!-- Vorschläge aus den Schlagwörtern, die du schon benutzt hast -->
+          <datalist id="alle-schlagwoerter"></datalist>
+        </fieldset>
+
+        <!-- Notiz -->
+        <fieldset class="block">
+          <legend>Notiz</legend>
+          <textarea id="f-notiz" rows="4" placeholder="Was hat dir gefallen, was nicht?"></textarea>
+        </fieldset>
+
+        <p class="leise" id="f-infos"></p>
+
+        <button type="button" class="knopf-gefahr breit versteckt" id="buch-loeschen">Buch löschen</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="../../design/speicher.js"></script>
   <script>
     // ---------- 1. Speicher ----------
     // Eigener Namensbereich "buecher", Datenversion 1.
     const speicher = erstelleSpeicher("buecher", 1);
     const ANZAHL_FARBEN = 9; // passt zu .ruecken-0 bis .ruecken-8 in style.css
+    const STATUS_TEXT = { merkliste: "Merkliste", lese: "Lese ich gerade", gelesen: "Gelesen" };
 
     let buecher = speicher.laden([]);
 
     // ---------- 2. Neues Buch-Objekt ----------
-    // Alle Felder aus dem Steckbrief sind schon da. "extras" überschreibt
-    // einzelne Felder, z. B. Cover und ISBN aus der Suche.
+    // "extras" überschreibt einzelne Felder, z. B. Cover und ISBN aus der Suche.
     function neuesBuch(titel, autor, extras = {}) {
       return {
-        id: crypto.randomUUID(),        // eindeutige Kennung, z. B. zum Löschen
+        id: crypto.randomUUID(),        // eindeutige Kennung
         titel: titel,
         autor: autor,
         isbn: "",
@@ -104,38 +185,31 @@
     }
 
     // Gibt es das Buch schon? (gleiche ISBN oder gleicher Titel + Autor)
-    function istSchonDa(titel, autor, isbn) {
+    // "ausserId" = dieses Buch nicht mitzählen (beim Bearbeiten).
+    function istSchonDa(titel, autor, isbn, ausserId) {
       const klein = (s) => (s || "").trim().toLowerCase();
-      return buecher.some((b) =>
+      return buecher.some((b) => b.id !== ausserId && (
         (isbn && b.isbn === isbn) ||
         (klein(b.titel) === klein(titel) && klein(b.autor) === klein(autor))
-      );
+      ));
     }
 
-    function hinzufuegen(titel, autor, extras) {
-      if (istSchonDa(titel, autor, extras?.isbn) &&
-          !confirm("„" + titel + "“ steht schon in deiner Bibliothek. Trotzdem nochmal hinzufügen?")) {
-        return false;
-      }
-      buecher.push(neuesBuch(titel, autor, extras));
-      speicher.speichern(buecher);
-      anzeigen();
-      return true;
+    function sterneAlsText(sterne) {
+      if (sterne === null || sterne === undefined) return "";
+      return "★".repeat(sterne) + "☆".repeat(5 - sterne);
     }
 
     // ---------- 3. Cover oder Buchrücken ----------
-    // Zeigt das Cover. Hat ein Buch keins (oder lädt es nicht, z. B. offline),
-    // erscheint stattdessen ein kleiner Buchrücken in seiner Farbe.
-    function coverElement(coverUrl, farbNr) {
+    function coverElement(coverUrl, farbNr, klasse = "mini-cover") {
       const ruecken = document.createElement("div");
-      ruecken.className = "mini-cover ruecken ruecken-" + farbNr;
+      ruecken.className = klasse + " ruecken ruecken-" + farbNr;
       if (!coverUrl || !coverUrl.startsWith("https://")) return ruecken;
 
       const bild = document.createElement("img");
-      bild.className = "mini-cover";
+      bild.className = klasse;
       bild.src = coverUrl;
       bild.alt = "";
-      bild.loading = "lazy";            // erst laden, wenn es ins Bild scrollt
+      bild.loading = "lazy";
       bild.addEventListener("error", () => bild.replaceWith(ruecken));
       return bild;
     }
@@ -152,57 +226,228 @@
         return;
       }
 
-      // Alphabetisch nach Titel, ohne die gespeicherte Reihenfolge zu ändern
       const sortiert = [...buecher].sort((a, b) => a.titel.localeCompare(b.titel, "de"));
 
       for (const buch of sortiert) {
         const li = document.createElement("li");
-        li.className = "buch";
+        li.className = "link-zeile";
+        // Die ganze Zeile ist ein Knopf, der das Bearbeiten-Fenster öffnet
+        const knopf = document.createElement("button");
+        knopf.type = "button";
+        knopf.className = "buch buch-knopf";
+        knopf.addEventListener("click", () => fensterOeffnen(buch, false));
 
-        const text = document.createElement("div");
+        const text = document.createElement("span");
         text.className = "buch-text";
-        const t = document.createElement("div");
+        const t = document.createElement("span");
         t.className = "buch-titel";
         t.textContent = buch.titel;     // textContent = sicher gegen eingeschleusten Code
-        const a = document.createElement("div");
+        const a = document.createElement("span");
         a.className = "buch-autor";
         a.textContent = buch.autor || "Autor unbekannt";
+        const meta = document.createElement("span");
+        meta.className = "buch-meta";
+        if (buch.status === "gelesen" && buch.sterne !== null && buch.sterne !== undefined) {
+          const s = document.createElement("span");
+          s.className = "sterne-klein";
+          s.textContent = sterneAlsText(buch.sterne);
+          meta.append(s);
+        } else if (buch.status !== "gelesen") {
+          const s = document.createElement("span");
+          s.className = "status-schild status-" + buch.status;
+          s.textContent = STATUS_TEXT[buch.status];
+          meta.append(s);
+        }
+        if (buch.schlagwoerter?.length) {
+          const w = document.createElement("span");
+          w.className = "buch-schlagwoerter";
+          w.textContent = buch.schlagwoerter.join(" · ");
+          meta.append(w);
+        }
         text.append(t, a);
+        if (meta.childElementCount) text.append(meta);
 
-        const loeschen = document.createElement("button");
-        loeschen.className = "knopf-symbol";
-        loeschen.textContent = "✕";
-        loeschen.setAttribute("aria-label", "„" + buch.titel + "“ löschen");
-        loeschen.addEventListener("click", () => buchLoeschen(buch.id));
-
-        li.append(coverElement(buch.coverUrl, buch.farbNr), text, loeschen);
+        knopf.append(coverElement(buch.coverUrl, buch.farbNr), text);
+        li.append(knopf);
         liste.appendChild(li);
       }
     }
 
-    function buchLoeschen(id) {
-      const buch = buecher.find((b) => b.id === id);
-      if (!buch || !confirm("„" + buch.titel + "“ wirklich löschen?")) return;
-      buecher = buecher.filter((b) => b.id !== id);
-      speicher.speichern(buecher);
-      anzeigen();
+    // ---------- 5. Bearbeiten-Fenster ----------
+    const fenster = document.getElementById("fenster");
+    const $ = (id) => document.getElementById(id);   // Abkürzung
+    // "entwurf" ist eine Kopie des Buchs. Änderungen landen erst beim
+    // Speichern in der Bibliothek – „Abbrechen“ verwirft sie einfach.
+    let entwurf = null;
+    let istNeu = false;
+    let nachDemSpeichern = null;       // optional: Funktion, die nach dem Speichern läuft
+
+    function fensterOeffnen(buch, neu, danach = null) {
+      entwurf = structuredClone(buch); // tiefe Kopie, damit das Original unberührt bleibt
+      entwurf.schlagwoerter = entwurf.schlagwoerter || [];
+      istNeu = neu;
+      nachDemSpeichern = danach;
+
+      $("fenster-titel").textContent = neu ? "Buch hinzufügen" : "Buch bearbeiten";
+      $("f-titel").value = entwurf.titel || "";
+      $("f-autor").value = entwurf.autor || "";
+      $("f-begonnen").value = entwurf.begonnen || "";
+      $("f-beendet").value = entwurf.beendet || "";
+      $("f-notiz").value = entwurf.notiz || "";
+      $("f-schlagwort").value = "";
+      $("f-fehler").classList.add("versteckt");
+      document.querySelector(`input[name="status"][value="${entwurf.status || "gelesen"}"]`).checked = true;
+      $("fenster-cover").replaceChildren(coverElement(entwurf.coverUrl, entwurf.farbNr, "gross-cover"));
+      $("buch-loeschen").classList.toggle("versteckt", neu);
+
+      const infos = [];
+      if (entwurf.seiten) infos.push(entwurf.seiten + " Seiten");
+      if (entwurf.isbn) infos.push("ISBN " + entwurf.isbn);
+      $("f-infos").textContent = infos.join(" · ");
+
+      // Vorschläge: alle Schlagwörter, die es in der Bibliothek schon gibt
+      const alle = [...new Set(buecher.flatMap((b) => b.schlagwoerter || []))].sort((x, y) => x.localeCompare(y, "de"));
+      $("alle-schlagwoerter").replaceChildren(...alle.map((w) => Object.assign(document.createElement("option"), { value: w })));
+
+      sterneAnzeigen();
+      chipsAnzeigen();
+      sichtbarkeitAnpassen();
+      fenster.showModal();
+      fenster.querySelector(".fenster-inhalt").scrollTop = 0;
     }
 
-    // ---------- 5. Suche bei Open Library ----------
+    // Blendet Bewertung und Daten je nach Status ein oder aus
+    function sichtbarkeitAnpassen() {
+      const status = document.querySelector('input[name="status"]:checked').value;
+      $("block-sterne").classList.toggle("versteckt", status !== "gelesen");
+      $("block-datum").classList.toggle("versteckt", status === "merkliste");
+      $("block-beendet").classList.toggle("versteckt", status !== "gelesen");
+    }
+    document.querySelectorAll('input[name="status"]').forEach((r) =>
+      r.addEventListener("change", sichtbarkeitAnpassen));
+
+    // --- Sterne ---
+    function sterneAnzeigen() {
+      const wert = entwurf.sterne ?? null;
+      document.querySelectorAll("#sterne button").forEach((k) => {
+        const n = Number(k.dataset.wert);
+        const an = wert !== null && (n === 0 ? wert === 0 : n <= wert);
+        k.classList.toggle("an", an);
+        k.setAttribute("aria-pressed", String(wert === n));
+      });
+      $("sterne-text").textContent =
+        wert === null ? "Nicht bewertet" :
+        wert === 0 ? "0 von 5 – schlecht" : wert + " von 5";
+      $("sterne-entfernen").classList.toggle("versteckt", wert === null);
+    }
+    document.querySelectorAll("#sterne button").forEach((k) =>
+      k.addEventListener("click", () => {
+        entwurf.sterne = Number(k.dataset.wert);
+        sterneAnzeigen();
+      }));
+    $("sterne-entfernen").addEventListener("click", () => {
+      entwurf.sterne = null;
+      sterneAnzeigen();
+    });
+
+    // --- Schlagwörter als „Chips“ (kleine Kärtchen mit ✕) ---
+    function chipsAnzeigen() {
+      const liste = $("chips");
+      liste.replaceChildren();
+      entwurf.schlagwoerter.forEach((wort, i) => {
+        const li = document.createElement("li");
+        const knopf = document.createElement("button");
+        knopf.type = "button";
+        knopf.className = "chip";
+        knopf.textContent = wort + "  ✕";
+        knopf.setAttribute("aria-label", "Schlagwort „" + wort + "“ entfernen");
+        knopf.addEventListener("click", () => {
+          entwurf.schlagwoerter.splice(i, 1);   // ein Element an Stelle i entfernen
+          chipsAnzeigen();
+        });
+        li.append(knopf);
+        liste.append(li);
+      });
+    }
+    // Nimmt den Text aus dem Feld. Mehrere auf einmal mit Komma: „Fantasy, Klassiker“
+    function schlagwortUebernehmen() {
+      const feld = $("f-schlagwort");
+      for (const roh of feld.value.split(",")) {
+        const wort = roh.trim();
+        const gibtEs = entwurf.schlagwoerter.some((w) => w.toLowerCase() === wort.toLowerCase());
+        if (wort && !gibtEs) entwurf.schlagwoerter.push(wort);
+      }
+      feld.value = "";
+      chipsAnzeigen();
+    }
+    $("schlagwort-plus").addEventListener("click", schlagwortUebernehmen);
+    $("f-schlagwort").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();             // sonst würde Enter das ganze Formular speichern
+        schlagwortUebernehmen();
+      }
+    });
+
+    // --- Speichern, Abbrechen, Löschen ---
+    $("buch-formular").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titel = $("f-titel").value.trim();
+      if (!titel) {
+        $("f-fehler").classList.remove("versteckt");
+        $("f-titel").focus();
+        return;
+      }
+      schlagwortUebernehmen();          // falls noch etwas im Feld steht
+
+      entwurf.titel = titel;
+      entwurf.autor = $("f-autor").value.trim();
+      entwurf.status = document.querySelector('input[name="status"]:checked').value;
+      entwurf.begonnen = $("f-begonnen").value;
+      entwurf.beendet = $("f-beendet").value;
+      entwurf.notiz = $("f-notiz").value.trim();
+
+      if (istSchonDa(entwurf.titel, entwurf.autor, entwurf.isbn, entwurf.id) &&
+          !confirm("„" + entwurf.titel + "“ steht schon in deiner Bibliothek. Trotzdem speichern?")) {
+        return;
+      }
+
+      if (istNeu) {
+        buecher.push(entwurf);
+      } else {
+        const stelle = buecher.findIndex((b) => b.id === entwurf.id);
+        buecher[stelle] = entwurf;      // altes Buch durch die bearbeitete Fassung ersetzen
+      }
+      speicher.speichern(buecher);
+      anzeigen();
+      fenster.close();
+      if (nachDemSpeichern) nachDemSpeichern();
+    });
+
+    $("abbrechen").addEventListener("click", () => fenster.close());
+
+    $("buch-loeschen").addEventListener("click", () => {
+      if (!confirm("„" + entwurf.titel + "“ wirklich löschen?")) return;
+      buecher = buecher.filter((b) => b.id !== entwurf.id);
+      speicher.speichern(buecher);
+      anzeigen();
+      fenster.close();
+    });
+
+    $("manuell-knopf").addEventListener("click", () => fensterOeffnen(neuesBuch("", ""), true));
+
+    // ---------- 6. Suche bei Open Library ----------
     const OPEN_LIBRARY = "https://openlibrary.org/search.json";
     const PRO_SEITE = 10;
-    const statusText = document.getElementById("suche-status");
-    const trefferListe = document.getElementById("treffer");
-    const trefferKopf = document.getElementById("treffer-kopf");
-    const mehrKnopf = document.getElementById("mehr-laden");
-    const trefferFuss = document.getElementById("treffer-fuss");
+    const statusText = $("suche-status");
+    const trefferListe = $("treffer");
+    const trefferKopf = $("treffer-kopf");
+    const mehrKnopf = $("mehr-laden");
+    const trefferFuss = $("treffer-fuss");
 
     // Merkt sich die laufende Suche, damit „Weitere Treffer laden“ weiß,
     // welche Seite als Nächstes dran ist.
     let aktuelleSuche = null;   // { eingabe, seite, gesamt, geladen }
 
-    // Baut die Such-Adresse. Sieht die Eingabe wie eine ISBN aus
-    // (10 oder 13 Ziffern), wird gezielt nach der ISBN gesucht.
     function sucheAdresse(eingabe, seite) {
       const nurZiffern = eingabe.replace(/[-\s]/g, "");
       const istIsbn = /^(\d{9}[\dXx]|\d{13})$/.test(nurZiffern);
@@ -217,7 +462,6 @@
       return { adresse: OPEN_LIBRARY + "?" + parameter, isbn: istIsbn ? nurZiffern : "" };
     }
 
-    // Macht aus einem Open-Library-Ergebnis ein einfaches Objekt.
     // "werk" = das Buch an sich, "ausgabe" = eine bestimmte (deutsche) Ausgabe davon.
     function trefferUmwandeln(werk, gesuchteIsbn) {
       const ausgabe = werk.editions?.docs?.[0] || {};
@@ -225,7 +469,7 @@
       const isbns = ausgabe.isbn || [];
       return {
         titel: ausgabe.title || werk.title || "Ohne Titel",
-        original: werk.title,           // z. B. englischer Originaltitel
+        original: werk.title,
         autor: (werk.author_name || []).join(", "),
         isbn: gesuchteIsbn || isbns.find((i) => i.length === 13) || isbns[0] || "",
         coverUrl: coverId ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg` : "",
@@ -234,7 +478,6 @@
       };
     }
 
-    // Startet eine neue Suche (seite 1) oder lädt die nächste Seite dazu.
     async function suchen(eingabe, weitere = false) {
       if (!weitere) {
         trefferListe.innerHTML = "";
@@ -259,27 +502,23 @@
         aktuelleSuche.geladen += treffer.length;
 
         if (aktuelleSuche.geladen === 0) {
-          statusText.textContent = "Nichts gefunden. Versuch es mit weniger Wörtern oder trag das Buch unten von Hand ein.";
-          document.getElementById("manuell").open = true;
+          statusText.textContent = "Nichts gefunden. Versuch es mit weniger Wörtern oder trag das Buch von Hand ein.";
           return;
         }
         treffer.forEach(trefferAnzeigen);
         trefferFuss.classList.remove("versteckt");
         statusText.textContent = aktuelleSuche.geladen + " von " + aktuelleSuche.gesamt + " Treffern";
 
-        // „Weitere Treffer laden“ nur zeigen, wenn es noch mehr gibt
         const gibtMehr = aktuelleSuche.geladen < aktuelleSuche.gesamt && treffer.length === PRO_SEITE;
         mehrKnopf.classList.toggle("versteckt", !gibtMehr);
       } catch (fehler) {
-        // TypeError bedeutet bei fetch meist: keine Internetverbindung
         statusText.textContent = fehler instanceof TypeError
           ? "Keine Verbindung. Bist du online?"
           : fehler.message;
-        if (weitere) mehrKnopf.classList.remove("versteckt"); // nochmal versuchen können
+        if (weitere) mehrKnopf.classList.remove("versteckt");
       }
     }
 
-    // Klappt die Suchergebnisse zu. "feldLeeren" löscht auch den Suchtext.
     function sucheSchliessen(feldLeeren) {
       aktuelleSuche = null;
       trefferListe.innerHTML = "";
@@ -287,7 +526,7 @@
       trefferKopf.classList.add("versteckt");
       mehrKnopf.classList.add("versteckt");
       trefferFuss.classList.add("versteckt");
-      if (feldLeeren) document.getElementById("suche").value = "";
+      if (feldLeeren) $("suche").value = "";
     }
 
     function trefferAnzeigen(t) {
@@ -310,56 +549,43 @@
       knopf.className = "knopf-symbol knopf-plus";
       knopf.textContent = "+";
       knopf.setAttribute("aria-label", "„" + t.titel + "“ hinzufügen");
+      // „+“ öffnet das Bearbeiten-Fenster mit den Daten aus der Suche.
+      // Erst nach „Speichern“ wird der Knopf zum Häkchen.
       knopf.addEventListener("click", () => {
-        const ok = hinzufuegen(t.titel, t.autor, { isbn: t.isbn, coverUrl: t.coverUrl, seiten: t.seiten });
-        if (ok) { knopf.textContent = "✓"; knopf.disabled = true; }
+        const buch = neuesBuch(t.titel, t.autor, { isbn: t.isbn, coverUrl: t.coverUrl, seiten: t.seiten });
+        fensterOeffnen(buch, true, () => { knopf.textContent = "✓"; knopf.disabled = true; });
       });
 
       li.append(coverElement(t.coverUrl, 0), text, knopf);
       trefferListe.appendChild(li);
     }
 
-    document.getElementById("treffer-schliessen").addEventListener("click", () => sucheSchliessen(true));
-    // Unterer Knopf: schließen und zurück nach oben zum Suchfeld
-    document.getElementById("treffer-schliessen-unten").addEventListener("click", () => {
+    $("treffer-schliessen").addEventListener("click", () => sucheSchliessen(true));
+    $("treffer-schliessen-unten").addEventListener("click", () => {
       sucheSchliessen(true);
-      document.getElementById("suche-formular").scrollIntoView({ behavior: "smooth" });
+      $("suche-formular").scrollIntoView({ behavior: "smooth" });
     });
     mehrKnopf.addEventListener("click", () => {
       if (aktuelleSuche) suchen(aktuelleSuche.eingabe, true);
     });
-    // Suchfeld geleert (auch über das kleine ✕ im Feld)? Dann Ergebnisse zuklappen.
-    document.getElementById("suche").addEventListener("input", (e) => {
+    $("suche").addEventListener("input", (e) => {
       if (e.target.value.trim() === "") sucheSchliessen(false);
     });
-
-    document.getElementById("suche-formular").addEventListener("submit", (e) => {
-      e.preventDefault();               // verhindert, dass die Seite neu lädt
-      const eingabe = document.getElementById("suche").value.trim();
+    $("suche-formular").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const eingabe = $("suche").value.trim();
       if (eingabe) {
-        document.getElementById("suche").blur(); // Tastatur einklappen
+        $("suche").blur();              // Tastatur einklappen
         suchen(eingabe);
       }
     });
 
-    // ---------- 6. Von Hand hinzufügen ----------
-    document.getElementById("formular").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const titel = document.getElementById("titel").value.trim();
-      const autor = document.getElementById("autor").value.trim();
-      if (!titel) return;
-      hinzufuegen(titel, autor);
-      e.target.reset();                 // Felder leeren – auch wenn das Buch schon da war und du abgebrochen hast
-    });
-
     // ---------- 7. Backup ----------
-    document.getElementById("backup-export").addEventListener("click", () => {
+    $("backup-export").addEventListener("click", () => {
       speicher.backupExportieren(buecher);
     });
-    document.getElementById("backup-import").addEventListener("click", () => {
-      document.getElementById("backup-datei").click();
-    });
-    document.getElementById("backup-datei").addEventListener("change", async (e) => {
+    $("backup-import").addEventListener("click", () => $("backup-datei").click());
+    $("backup-datei").addEventListener("change", async (e) => {
       const datei = e.target.files[0];
       if (!datei) return;
       try {

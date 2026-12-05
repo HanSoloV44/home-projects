@@ -3,23 +3,23 @@
 **Link:** https://hansolov44.github.io/home-projects/buecher/app/
 
 ## Was die App kann
-- Bücher über Open Library suchen (Titel, Autor oder ISBN) und mit Cover hinzufügen; je 10 Treffer, „Weitere Treffer laden“, Treffer schließen
-- Bücher von Hand eintragen, löschen; Warnung bei doppelten Büchern
+- Bücher über Open Library suchen (Titel, Autor oder ISBN); je 10 Treffer, „Weitere Treffer laden“, Treffer schließen
+- „+“ oder „Von Hand eintragen“ öffnet das Bearbeiten-Fenster: Status (Merkliste / Lese ich / Gelesen), Sterne 0–5 oder ohne, Begonnen/Beendet, Schlagwörter, Notiz
+- Tippen auf ein Buch: bearbeiten oder löschen; Warnung bei doppelten Büchern
 - Backup exportieren/importieren
-- (geplant) Status: Merkliste, lese ich gerade, gelesen
-- (geplant) Sterne, Lesedatum, Schlagwörter, Notiz
-- (geplant) Regal-Ansicht und Cover-Übersicht, Suche, Filter, Sortierung
+- (geplant) Cover-Übersicht, Regal-Ansicht, Suche/Filter/Sortierung in der Bibliothek
 
 ## Stand
 <!-- Wird am Ende jeder Sitzung aktualisiert -->
-- Version: 0.2 (Schritt 2 von 7)
+- Version: 0.3 (Schritt 3 von 7)
 - Zuletzt bearbeitet: 2026-12-05
-- Was fertig ist: Papier-Design Variante B (hell + dunkel), Suche über Open Library mit Cover, weitere Treffer laden, Treffer schließen, von Hand eintragen (aufklappbar), Liste mit Mini-Cover (ohne Cover: Buchrücken), Löschen, Doppelt-Warnung, Backup. Datenformat Version 1 mit allen Steckbrief-Feldern.
+- Was fertig ist: Schritte 0–3. Liste zeigt Mini-Cover, Sterne bzw. Status-Schild und Schlagwörter. Datenformat weiterhin Version 1 (keine Umwandlung nötig).
 
 ## Nächste Schritte
-- [ ] Schritt 2 hochladen (Commit + Push) und auf dem iPhone testen (Suche, Cover, ISBN)
-- [ ] Schritt 3: Status, Sterne, Lesedatum, Schlagwörter, Notiz, Bearbeiten
-- [ ] Schritt 4: Cover-Übersicht
+- [ ] Schritt 3 hochladen (Commit + Push) und auf dem iPhone testen
+- [ ] Schritt 4: Cover-Übersicht (Kacheln, Notiz ausklappbar)
+- [ ] Vor Schritt 5: 3 abwechslungsreichere Rückenpaletten zur Auswahl zeigen
+- [ ] Schritt 5: Regal-Ansicht
 
 ## Daten
 - Speicherort: auf dem Gerät (localStorage), Namensbereich `buecher`

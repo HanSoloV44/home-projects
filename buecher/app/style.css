@@ -115,12 +115,173 @@ h1 { font-weight: normal; }
 }
 .knopf-plus:disabled { opacity: 0.5; }
 
-/* Aufklappbereich „Von Hand eintragen“ */
-details { margin-top: 14px; border-top: 1px solid var(--linie); padding-top: 4px; }
-summary {
-  min-height: 44px;
+/* Unauffälliger Text-Knopf (z. B. „Abbrechen“, „Von Hand eintragen“) */
+.knopf-text {
+  background: transparent;
+  color: var(--akzent);
+  padding: 0 4px;
+  font-weight: normal;
+}
+#manuell-knopf { margin-top: 8px; padding: 0; color: var(--text-leise); }
+.breit { width: 100%; }
+
+/* ---------- 6. Liste: ganze Zeile antippbar (Schritt 3) ---------- */
+.buch-knopf {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px var(--abstand);
+  background: transparent;
+  color: var(--text);
+  font-weight: normal;
+  text-align: left;
+  border-radius: var(--radius);
+}
+.buch-knopf::after {               /* kleiner Pfeil rechts */
+  content: "›";
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 1.5rem;
+  color: var(--text-leise);
+}
+.buch-text > span { display: block; }
+.buch-meta {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin-top: 3px;
+  font-size: 0.85rem;
+  color: var(--text-leise);
+}
+.sterne-klein { color: var(--gold); letter-spacing: 1px; }
+.status-schild {
+  padding: 1px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--gold);
+  color: var(--text);
+}
+.status-lese { background: var(--gold); color: #14213d; border-color: var(--gold); }
+
+/* ---------- 7. Bearbeiten-Fenster ---------- */
+dialog#fenster {
+  inset: 0;
+  width: 100%;
+  max-width: 640px;
+  height: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  background: var(--hintergrund);
+  color: var(--text);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+#buch-formular { display: flex; flex-direction: column; height: 100%; }
+
+.fenster-kopf {
   display: flex;
   align-items: center;
-  color: var(--text-leise);
-  cursor: pointer;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  border-bottom: 1px solid var(--linie);
 }
+.fenster-kopf h2 { margin: 0; font-size: 1.05rem; }
+
+.fenster-inhalt {
+  flex: 1;
+  overflow-y: auto;                 /* nur der Inhalt scrollt, die Kopfzeile bleibt stehen */
+  padding: 16px var(--abstand) calc(env(safe-area-inset-bottom) + 28px);
+}
+
+.buch-kopf { display: flex; gap: 14px; align-items: flex-start; }
+.buch-kopf-felder { flex: 1; min-width: 0; }
+.buch-kopf-felder label:first-child { margin-top: 0; }
+.gross-cover {
+  width: 80px;
+  height: 120px;
+  border-radius: 4px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+img.gross-cover { background: var(--linie); }
+.gross-cover.ruecken { box-shadow: inset 0 0 0 1px var(--goldkante); }
+
+.fehler { color: var(--gefahr); margin: 8px 0 0; }
+
+fieldset.block { border: none; padding: 0; margin: 20px 0 0; min-width: 0; }
+fieldset.block legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+
+/* Status als „Segmente“: drei Knöpfe in einer Leiste.
+   Die echten Radio-Buttons sind unsichtbar, der <span> daneben wird eingefärbt. */
+.segmente {
+  display: flex;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--flaeche);
+}
+.segmente label { flex: 1; margin: 0; font-weight: normal; }
+.segmente input { position: absolute; opacity: 0; pointer-events: none; }
+.segmente span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 6px;
+  font-size: 0.95rem;
+  text-align: center;
+}
+.segmente label + label span { border-left: 1px solid var(--linie); }
+.segmente input:checked + span { background: var(--akzent); color: var(--akzent-text); }
+.segmente input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+/* Sterne */
+.sterne-zeile { display: flex; gap: 2px; align-items: center; }
+.stern {
+  min-width: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--linie);
+  font-size: 2rem;
+  font-weight: normal;
+}
+.stern.an { color: var(--gold); }
+.stern-null {
+  min-width: 44px;
+  height: 44px;
+  margin-right: 6px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid var(--linie);
+  color: var(--text-leise);
+  font-size: 0.95rem;
+}
+.stern-null.an { background: var(--akzent); color: var(--akzent-text); border-color: var(--akzent); }
+.sterne-info { justify-content: space-between; margin-top: 2px; }
+
+/* Datum */
+.datum-zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.datum-zeile label { margin-top: 0; font-weight: normal; color: var(--text-leise); }
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; }
+
+/* Schlagwörter */
+.chips { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.chips:empty { display: none; }
+.chip {
+  background: var(--flaeche);
+  color: var(--text);
+  border: 1px solid var(--gold);
+  border-radius: 22px;
+  padding: 0 14px;
+  font-weight: normal;
+  font-size: 0.95rem;
+  white-space: pre;
+}
+#schlagwort-plus { min-width: 44px; padding: 0; font-size: 1.3rem; }
+
+textarea { min-height: 100px; resize: vertical; }
+#buch-loeschen { margin-top: 28px; }
